@@ -67,9 +67,10 @@ class AI_Logger_Garbage_Collector {
 	/**
 	 * Run the garbage collector.
 	 *
-	 * @param bool $throttle Thorttle the cleanup to a smaller subset of items.
+	 * @param bool $throttle Throttle the cleanup to a single batch of items.
+	 * @param int  $sleep    Seconds to pause between batches on unthrottled runs.
 	 */
-	public static function run_cleanup( bool $throttle = true ) {
+	public static function run_cleanup( bool $throttle = true, int $sleep = 0 ) {
 		/**
 		 * Max age of the logs to keep before deleting.
 		 *
@@ -77,13 +78,22 @@ class AI_Logger_Garbage_Collector {
 		 */
 		$max_age = absint( apply_filters( 'ai_logger_garbage_collector_max_age', 7 ) );
 
+		/**
+		 * Number of logs to delete per batch on throttled (scheduled) runs.
+		 *
+		 * @param int $batch_size Batch size (defaults to 100).
+		 */
+		$batch_size = absint( apply_filters( 'ai_logger_garbage_collector_batch_size', 100 ) );
+
 		while ( true ) {
 			$logs_to_delete = get_posts( // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.get_posts_get_posts
 				[
 					'fields'                 => 'ids',
 					'ignore_sticky_posts'    => true,
+					'order'                  => 'ASC',
+					'orderby'                => 'date',
 					'post_type'              => 'ai_log',
-					'posts_per_page'         => $throttle ? 100 : 1000,
+					'posts_per_page'         => $throttle ? $batch_size : 1000,
 					'suppress_filters'       => false,
 					'update_post_meta_cache' => false,
 					'update_post_term_cache' => false,
@@ -104,9 +114,16 @@ class AI_Logger_Garbage_Collector {
 				wp_delete_post( $log_id, true );
 			}
 
+			// Free the object cache built up while deleting the batch.
+			wp_cache_flush_runtime();
+
 			// Stop at one page if throttled.
 			if ( $throttle ) {
 				break;
+			}
+
+			if ( $sleep > 0 ) {
+				sleep( $sleep );
 			}
 		}
 	}

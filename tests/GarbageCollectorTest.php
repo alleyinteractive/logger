@@ -26,4 +26,25 @@ class GarbageCollectorTest extends Test_Case {
 		$this->assertInstanceOf( \WP_Post::class, get_post( $recent_log_id ) );
 		$this->assertNull( get_post( $old_log_id ) );
 	}
+
+	public function test_throttled_run_deletes_the_batch_size_oldest_first() {
+		add_filter( 'ai_logger_garbage_collector_batch_size', fn () => 2 );
+
+		$oldest = static::factory()->post->for( 'ai_log' )->create( [
+			'post_date' => date( 'Y-m-d H:i:s', strtotime( '-10 days' ) ),
+		] );
+		$middle = static::factory()->post->for( 'ai_log' )->create( [
+			'post_date' => date( 'Y-m-d H:i:s', strtotime( '-9 days' ) ),
+		] );
+		$newest = static::factory()->post->for( 'ai_log' )->create( [
+			'post_date' => date( 'Y-m-d H:i:s', strtotime( '-8 days' ) ),
+		] );
+
+		AI_Logger_Garbage_Collector::run_cleanup( true );
+
+		// A single throttled run deletes only the batch size, oldest first.
+		$this->assertNull( get_post( $oldest ) );
+		$this->assertNull( get_post( $middle ) );
+		$this->assertInstanceOf( \WP_Post::class, get_post( $newest ) );
+	}
 }

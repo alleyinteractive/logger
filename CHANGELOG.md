@@ -3,6 +3,12 @@
 This library adheres to [Semantic Versioning](https://semver.org/) and [Keep a
 CHANGELOG](https://keepachangelog.com/en/1.0.0/).
 
+## 2.7.0
+
+- Garbage collector deletes expired logs oldest first so the oldest logs can no longer starve.
+- Add the `ai_logger_garbage_collector_batch_size` filter for the scheduled per-run batch size (default 100).
+- `wp ai-logger cleanup` frees memory between batches and accepts `--sleep=<seconds>`.
+
 ## 2.6.4
 
 - Add basic Slack notification functionality.
