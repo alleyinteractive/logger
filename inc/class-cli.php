@@ -309,9 +309,16 @@ final class CLI {
 
 	/**
 	 * Run the Garbage Collector.
+	 *
+	 * @synopsis [--sleep=<seconds>]
+	 *
+	 * @param array $args Arguments for the command.
+	 * @param array $assoc_args Associated flags for the command.
 	 */
-	public function cleanup() {
-		AI_Logger_Garbage_Collector::run_cleanup( false );
+	public function cleanup( $args, $assoc_args ) {
+		$sleep = absint( $assoc_args['sleep'] ?? 0 );
+
+		AI_Logger_Garbage_Collector::run_cleanup( false, $sleep );
 		WP_CLI::success( 'Cleanup complete.' );
 	}
 }
