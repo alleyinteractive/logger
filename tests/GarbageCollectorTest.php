@@ -2,6 +2,7 @@
 namespace AI_Logger\Tests;
 
 use AI_Logger\AI_Logger_Garbage_Collector;
+use AI_Logger\Data_Structures;
 use Mantle\Testkit\Test_Case;
 
 /**
@@ -46,5 +47,32 @@ class GarbageCollectorTest extends Test_Case {
 		$this->assertNull( get_post( $oldest ) );
 		$this->assertNull( get_post( $middle ) );
 		$this->assertInstanceOf( \WP_Post::class, get_post( $newest ) );
+	}
+
+	public function test_cleanup_recounts_terms_once_per_batch() {
+		$term_id = static::factory()->term->create( [ 'taxonomy' => Data_Structures::TAXONOMY_LEVEL ] );
+
+		$old_logs = static::factory()->post->for( 'ai_log' )->create_many( 3, [
+			'post_date' => date( 'Y-m-d H:i:s', strtotime( '-1 month' ) ),
+		] );
+		$recent_log = static::factory()->post->for( 'ai_log' )->create();
+
+		foreach ( [ ...$old_logs, $recent_log ] as $log_id ) {
+			wp_set_object_terms( $log_id, $term_id, Data_Structures::TAXONOMY_LEVEL );
+		}
+
+		$recounts = 0;
+		add_action(
+			'edited_term_taxonomy',
+			function () use ( &$recounts ) {
+				$recounts++;
+			}
+		);
+
+		AI_Logger_Garbage_Collector::run_cleanup( false );
+
+		$this->assertSame( 1, $recounts );
+		$this->assertSame( 1, get_term( $term_id )->count );
+		$this->assertFalse( wp_defer_term_counting() );
 	}
 }

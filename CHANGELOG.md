@@ -3,6 +3,10 @@
 This library adheres to [Semantic Versioning](https://semver.org/) and [Keep a
 CHANGELOG](https://keepachangelog.com/en/1.0.0/).
 
+## 2.7.1
+
+- Garbage collector defers term counting so each log term is recounted once per batch, not once per deleted log.
+
 ## 2.7.0
 
 - Garbage collector deletes expired logs oldest first so the oldest logs can no longer starve.

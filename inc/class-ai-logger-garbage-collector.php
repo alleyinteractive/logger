@@ -110,8 +110,21 @@ class AI_Logger_Garbage_Collector {
 				break;
 			}
 
-			foreach ( $logs_to_delete as $log_id ) {
-				wp_delete_post( $log_id, true );
+			// Recount each term once per batch instead of once per deleted log.
+			$already_deferred = wp_defer_term_counting();
+
+			if ( ! $already_deferred ) {
+				wp_defer_term_counting( true );
+			}
+
+			try {
+				foreach ( $logs_to_delete as $log_id ) {
+					wp_delete_post( $log_id, true );
+				}
+			} finally {
+				if ( ! $already_deferred ) {
+					wp_defer_term_counting( false );
+				}
 			}
 
 			// Free the object cache built up while deleting the batch.
