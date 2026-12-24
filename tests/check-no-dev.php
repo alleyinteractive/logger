@@ -16,8 +16,8 @@ if ( \Composer\InstalledVersions::isInstalled( 'mantle-framework/testkit' ) ) {
 	exit( 1 );
 }
 
-// Provided by WordPress or WP-CLI, or by only one of the supported Monolog versions.
-$optional = [ 'WP_CLI', 'WP_Hook', 'Monolog\Level', 'Monolog\LogRecord' ];
+// Only in one of the supported Monolog versions.
+$optional = [ 'Monolog\Level', 'Monolog\LogRecord' ];
 $missing  = [];
 $checked  = 0;
 $files    = [ $root . '/logger.php' ];
@@ -42,8 +42,8 @@ foreach ( $files as $file ) {
 	preg_match_all( '/^use\s+(function\s+)?([\w\\\\]+)(?:\s+as\s+\w+)?;/m', $code, $imports, PREG_SET_ORDER );
 
 	foreach ( $imports as [ , $function, $name ] ) {
-		// The plugin's own code needs WordPress to load.
-		if ( str_starts_with( $name, 'AI_Logger\\' ) || in_array( $name, $optional, true ) ) {
+		// The plugin's own code needs WordPress to load, which also provides the WP_ classes.
+		if ( str_starts_with( $name, 'AI_Logger\\' ) || str_starts_with( $name, 'WP_' ) || in_array( $name, $optional, true ) ) {
 			continue;
 		}
 
