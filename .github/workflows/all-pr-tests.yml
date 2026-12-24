@@ -46,11 +46,31 @@ jobs:
           php-version: '${{ matrix.php }}'
           wordpress-version: '${{ matrix.wordpress }}'
           skip-wordpress-install: 'true'
+  # The unit tests install Mantle, so they can't notice when the plugin's code
+  # depends on a package that sites don't get.
+  production-install:
+    if: github.event.pull_request.draft == false
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    name: "Production install"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - run: composer install --no-dev --prefer-dist --no-interaction --no-progress
+
+      - run: php tests/check-no-dev.php
+
   # This required job ensures that all PR checks have passed before merging.
   all-pr-checks-passed:
     name: All PR checks passed
     needs:
       - pr-tests
+      - production-install
     runs-on: ubuntu-latest
     if: always()
     steps:

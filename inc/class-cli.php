@@ -12,8 +12,6 @@ use Monolog\Logger;
 use Psr\Log\LogLevel;
 use WP_CLI;
 
-use function Mantle\Support\Helpers\collect;
-
 // phpcs:disable WordPressVIPMinimum.Classes.RestrictedExtendClasses.wp_cli
 
 if ( ! class_exists( 'WP_CLI_Command' ) ) {
@@ -97,7 +95,7 @@ final class CLI {
 			return 0;
 		}
 
-		$logs = collect( $logs )->map( function ( int $log_id ): ?array {
+		$logs = array_map( function ( int $log_id ): ?array {
 			$record = get_post_meta( $log_id, '_logger_record', true );
 
 			if ( ! $record ) {
@@ -110,7 +108,8 @@ final class CLI {
 				'level_name' => $record['level_name'] ?? '',
 				'datetime'   => isset( $record['datetime'] ) ? $record['datetime']->setTimezone( wp_timezone() )->format( 'm/d/Y H:i:s' ) : null,
 			];
-		} )->filter()->values()->all();
+		}, $logs );
+		$logs = array_values( array_filter( $logs ) );
 
 		WP_CLI\Utils\format_items(
 			$assoc_args['format'],
