@@ -3,6 +3,10 @@
 This library adheres to [Semantic Versioning](https://semver.org/) and [Keep a
 CHANGELOG](https://keepachangelog.com/en/1.0.0/).
 
+## Unreleased
+
+- Escape nested context and extra values in the log details view.
+
 ## 2.7.1
 
 - Garbage collector defers term counting so each log term is recounted once per batch, not once per deleted log.

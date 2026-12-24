@@ -209,7 +209,7 @@ function ai_logger_render_table( array $data ): void {
 				<?php elseif ( null === $value ) : ?>
 					<code>(null)</code>
 				<?php else : ?>
-					<pre><?php echo wp_json_encode( $value, JSON_PRETTY_PRINT ); ?></pre>
+					<pre><?php echo esc_html( wp_json_encode( $value, JSON_PRETTY_PRINT ) ); ?></pre>
 				<?php endif; ?>
 			</td>
 		</tr>
