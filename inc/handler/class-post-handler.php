@@ -9,8 +9,10 @@ namespace AI_Logger\Handler;
 
 use AI_Logger\AI_Logger;
 use AI_Logger\Backtrace\Frame;
+use AI_Logger\Record;
 use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\Logger;
+use Monolog\LogRecord;
 use Spatie\Backtrace\Backtrace;
 use Spatie\Backtrace\Frame as SpatieFrame;
 use Throwable;
@@ -96,9 +98,11 @@ class Post_Handler extends AbstractProcessingHandler implements Handler_Interfac
 	 *
 	 * @link https://github.com/php-fig/log/blob/master/Psr/Log/AbstractLogger.php
 	 *
-	 * @param array $record Log Record.
+	 * @param array|LogRecord $record Log Record.
 	 */
-	protected function write( array $record ): void {
+	protected function write( array|LogRecord $record ): void {
+		$record = Record::to_array( $record );
+
 		if ( empty( $record['context'] ) || 'front-end' !== $record['context'] ) {
 			// Store the backtrace for only this handler. Not created as a processor
 			// to avoid bloat of backtrace on all log types.

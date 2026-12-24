@@ -7,8 +7,10 @@
 
 namespace AI_Logger\Handler;
 
+use AI_Logger\Record;
 use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\Logger;
+use Monolog\LogRecord;
 
 /**
  * 'Logs' critical errors to exceptions to allow for ease of error catching.
@@ -32,11 +34,13 @@ class Exception_Handler extends AbstractProcessingHandler {
 	 *
 	 * @link https://github.com/php-fig/log/blob/master/Psr/Log/AbstractLogger.php
 	 *
-	 * @param array $record Log Record.
+	 * @param array|LogRecord $record Log Record.
 	 *
 	 * @throws Handler_Exception Thrown on high-level error.
 	 */
-	protected function write( array $record ): void {
+	protected function write( array|LogRecord $record ): void {
+		$record = Record::to_array( $record );
+
 		[
 			'context' => $context,
 			'message' => $message,

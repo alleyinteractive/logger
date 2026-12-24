@@ -10,6 +10,7 @@ namespace AI_Logger\Handler;
 use AI_Logger\Settings;
 use Monolog\Handler\SlackWebhookHandler;
 use Monolog\Logger;
+use Monolog\LogRecord;
 
 /**
  * Slack notification handler.
@@ -46,11 +47,11 @@ class Slack_Handler extends SlackWebhookHandler {
 	/**
 	 * Checks whether the given record will be handled by this handler.
 	 *
-	 * @param array $record Log Record.
+	 * @param array|LogRecord $record Log Record.
 	 *
 	 * @return bool
 	 */
-	public function isHandling( array $record ): bool {
+	public function isHandling( array|LogRecord $record ): bool {
 		// Don't handle if webhook URL is not configured.
 		$webhook_url = Settings::instance()->get( 'slack_webhook_url' );
 		if ( empty( $webhook_url ) ) {

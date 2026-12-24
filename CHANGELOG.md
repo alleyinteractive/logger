@@ -7,6 +7,7 @@ CHANGELOG](https://keepachangelog.com/en/1.0.0/).
 
 - **Breaking:** Require PHP 8.4. CI now tests PHP 8.4, 8.5 and 8.6. Sites on PHP 8.2 or 8.3 can stay on Logger 2.x.
 - **Breaking:** Stop requiring `mantle-framework/support`. A site that uses Mantle's helpers but relied on Logger to install them must now require the package itself.
+- Support Monolog 3 alongside Monolog 2. Saved logs have the same structure with both. A site that moves to Monolog 3 must update its own handlers and processors, which receive a `LogRecord` instead of an array.
 - Escape nested context and extra values in the log details view.
 
 ## 2.7.1

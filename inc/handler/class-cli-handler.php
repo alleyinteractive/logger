@@ -7,8 +7,10 @@
 
 namespace AI_Logger\Handler;
 
+use AI_Logger\Record;
 use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\Logger;
+use Monolog\LogRecord;
 
 /**
  * WP-CLI Handler to pipe logs to the wp-cli output.
@@ -19,9 +21,11 @@ class CLI_Handler extends AbstractProcessingHandler {
 	 *
 	 * @link https://github.com/php-fig/log/blob/master/Psr/Log/AbstractLogger.php
 	 *
-	 * @param array $record Log Record.
+	 * @param array|LogRecord $record Log Record.
 	 */
-	protected function write( array $record ): void {
+	protected function write( array|LogRecord $record ): void {
+		$record = Record::to_array( $record );
+
 		if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 			return;
 		}

@@ -7,8 +7,10 @@
 
 namespace AI_Logger\Handler;
 
+use AI_Logger\Record;
 use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\Logger;
+use Monolog\LogRecord;
 
 /**
  * Meta Logging Handler
@@ -88,9 +90,11 @@ abstract class Meta_Handler extends AbstractProcessingHandler implements Handler
 	 *
 	 * @link https://github.com/php-fig/log/blob/master/Psr/Log/AbstractLogger.php
 	 *
-	 * @param array $record Log record.
+	 * @param array|LogRecord $record Log record.
 	 */
-	protected function write( array $record ): void {
+	protected function write( array|LogRecord $record ): void {
+		$record = Record::to_array( $record );
+
 		if ( \get_current_blog_id() !== $this->original_site_id ) {
 			$this->queue[] = $record;
 		} else {

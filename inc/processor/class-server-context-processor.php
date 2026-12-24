@@ -7,6 +7,7 @@
 
 namespace AI_Logger\Processor;
 
+use Monolog\LogRecord;
 use Monolog\Processor\ProcessorInterface;
 
 /**
@@ -16,10 +17,10 @@ class Server_Context_Processor implements ProcessorInterface {
 	/**
 	 * Adds server context to the log record.
 	 *
-	 * @param array $record The record to process.
-	 * @return array The processed record
+	 * @param array|LogRecord $record The record to process.
+	 * @return array|LogRecord The processed record
 	 */
-	public function __invoke( array $record ): array {
+	public function __invoke( array|LogRecord $record ): array|LogRecord {
 		$record['extra']['php_version'] = phpversion();
 		$record['extra']['php_sapi']    = php_sapi_name();
 		$record['extra']['php_os']      = PHP_OS;

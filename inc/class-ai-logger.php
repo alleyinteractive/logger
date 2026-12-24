@@ -126,7 +126,13 @@ class AI_Logger implements LoggerInterface {
 
 		$logger->logger->pushProcessor(
 			function ( $record ) use ( $context ) {
-				$record['context'] = array_merge( $context, $record['context'] ?? [] );
+				$merged = array_merge( $context, $record['context'] ?? [] );
+
+				if ( $record instanceof \Monolog\LogRecord ) {
+					return $record->with( context: $merged );
+				}
+
+				$record['context'] = $merged;
 
 				return $record;
 			}

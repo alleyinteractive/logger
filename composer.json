@@ -13,7 +13,7 @@
     "require": {
         "php": "^8.4",
         "alleyinteractive/composer-wordpress-autoloader": "^1.0",
-        "monolog/monolog": "^2.8",
+        "monolog/monolog": "^2.9.1 || ^3.0",
         "psr/log": "^1.0|^2.0|^3.0",
         "spatie/backtrace": "^1.6"
     },
