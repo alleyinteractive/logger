@@ -39,6 +39,7 @@ class Data_Structures {
 		\add_action( 'init', [ $this, 'create_post_type' ] );
 		\add_action( 'init', [ $this, 'create_taxonomy' ] );
 		\add_action( 'add_meta_boxes', [ $this, 'add_meta_boxes' ] );
+		\add_action( 'edit_form_top', [ $this, 'render_back_link' ] );
 		\add_action( 'restrict_manage_posts', [ $this, 'add_taxonomy_filters' ] );
 	}
 
@@ -54,7 +55,7 @@ class Data_Structures {
 					'singular_name'      => __( 'Log', 'ai-logger' ),
 					'add_new'            => __( 'Add New Log', 'ai-logger' ),
 					'add_new_item'       => __( 'Add New Log', 'ai-logger' ),
-					'edit_item'          => __( 'Edit Log', 'ai-logger' ),
+					'edit_item'          => __( 'Log Details', 'ai-logger' ),
 					'new_item'           => __( 'New Log', 'ai-logger' ),
 					'view_item'          => __( 'View Log', 'ai-logger' ),
 					'search_items'       => __( 'Search Logs', 'ai-logger' ),
@@ -70,9 +71,10 @@ class Data_Structures {
 				'show_in_nav_menus'   => false,
 				'menu_icon'           => 'dashicons-warning',
 				'menu_position'       => 80,
-				'supports'            => [ 'title' ],
+				// Logs are a record of what happened, so they can't be edited or added by hand.
+				'supports'            => false,
 				'capabilities'        => [
-					'create_posts'       => 'ai_log_create_posts',
+					'create_posts'       => 'do_not_allow',
 					'edit_post'          => 'create_users',
 					'read_post'          => 'create_users',
 					'delete_post'        => 'create_users',
@@ -108,9 +110,10 @@ class Data_Structures {
 					'add_or_remove_items'   => __( 'Add or remove Contexts', 'ai-logger' ),
 					'choose_from_most_used' => __( 'Choose from most used Contexts', 'ai-logger' ),
 					'menu_name'             => __( 'Contexts', 'ai-logger' ),
-					'not_found'             => __( 'No levels found', 'ai-logger' ),
+					'not_found'             => __( 'No contexts found', 'ai-logger' ),
 				],
 				'update_count_callback' => '_update_generic_term_count',
+				'meta_box_cb'           => false,
 				'public'                => false,
 				'publicly_queryable'    => false,
 				'show_ui'               => true,
@@ -143,6 +146,7 @@ class Data_Structures {
 				],
 				// Counts logs with any status, and doesn't need to read each log.
 				'update_count_callback' => '_update_generic_term_count',
+				'meta_box_cb'           => false,
 				'public'                => false,
 				'publicly_queryable'    => is_admin(),
 				'show_admin_column'     => true,
@@ -171,8 +175,9 @@ class Data_Structures {
 			'high'
 		);
 
-		// Remove the 'publish' meta box.
+		// Remove the boxes for editing the log.
 		remove_meta_box( 'submitdiv', static::POST_TYPE, 'side' );
+		remove_meta_box( 'slugdiv', static::POST_TYPE, 'normal' );
 	}
 
 	/**
@@ -234,6 +239,23 @@ class Data_Structures {
 				'show_count'      => false,
 				'hide_empty'      => false,
 			]
+		);
+	}
+
+	/**
+	 * Render a link from a single log to the list of logs.
+	 *
+	 * @param \WP_Post $post Post object.
+	 */
+	public function render_back_link( $post ): void {
+		if ( self::POST_TYPE !== $post->post_type ) {
+			return;
+		}
+
+		printf(
+			'<p class="ai-log-back"><a class="button" href="%s"><span aria-hidden="true">←</span> %s</a></p>',
+			esc_url( admin_url( 'edit.php?post_type=' . self::POST_TYPE ) ),
+			esc_html__( 'All logs', 'ai-logger' )
 		);
 	}
 }

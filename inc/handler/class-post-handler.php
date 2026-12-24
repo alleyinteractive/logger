@@ -9,6 +9,7 @@ namespace AI_Logger\Handler;
 
 use AI_Logger\AI_Logger;
 use AI_Logger\Backtrace\Frame;
+use AI_Logger\Log_View;
 use AI_Logger\Record;
 use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\Logger;
@@ -124,6 +125,8 @@ class Post_Handler extends AbstractProcessingHandler implements Handler_Interfac
 				$record['extra']['backtrace'],
 			);
 
+			Frame::add_hooks( $record['extra']['backtrace'] );
+
 			/**
 			 * Filter the number of code frames to store in the log.
 			 *
@@ -141,7 +144,7 @@ class Post_Handler extends AbstractProcessingHandler implements Handler_Interfac
 				 */
 				$frame_lines = (int) apply_filters( 'ai_logger_backtrace_code_lines', 5, $record );
 
-				for ( $i = 0; $i < $frames; $i++ ) {
+				foreach ( $this->get_code_frames( $record['extra']['backtrace'], $frames ) as $i ) {
 					// Enforce a maximum of 20 lines per frame with a default of 5.
 					$record['extra']['backtrace'][ $i ]->load_snippet( max( $frame_lines, 20 ) );
 				}
@@ -162,6 +165,33 @@ class Post_Handler extends AbstractProcessingHandler implements Handler_Interfac
 		if ( ! $this->should_write_on_shutdown() ) {
 			$this->process_queue();
 		}
+	}
+
+	/**
+	 * Choose the frames to save the code of.
+	 *
+	 * Prefers the site's own code. If there is too much of it, half of the frames
+	 * come from where the site's code started and half from around the log. Without
+	 * any, uses the frames closest to the log.
+	 *
+	 * @param Frame[] $backtrace Backtrace, starting from the log.
+	 * @param int     $limit     Number of frames.
+	 * @return int[] Keys of the frames.
+	 */
+	protected function get_code_frames( array $backtrace, int $limit ): array {
+		$keys = array_keys( array_filter( $backtrace, fn ( Frame $frame ) => Log_View::is_site_code( $frame->file ) ) );
+
+		if ( empty( $keys ) ) {
+			return array_slice( array_keys( $backtrace ), 0, $limit );
+		}
+
+		if ( count( $keys ) <= $limit ) {
+			return $keys;
+		}
+
+		$from_start = intdiv( $limit + 1, 2 );
+
+		return [ ...array_slice( $keys, 0, $limit - $from_start ), ...array_slice( $keys, -$from_start ) ];
 	}
 
 	/**

@@ -2,58 +2,50 @@
 /**
  * Meta Box display for logs stored against a post/term.
  *
+ * phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+ *
  * @package AI_Logger
  */
 
 namespace AI_Logger;
-
-use Monolog\Logger;
-
-// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
 // $logs comes from the parent function.
 if ( empty( $logs ) ) {
 	return;
 }
 
-$ai_logger_timestamp_format = 'm/d/Y H:i:s';
+Settings::enqueue_styles();
 ?>
 
-<table class="widefat fixed meta-box-logs" width="100%">
+<table class="widefat fixed meta-box-logs">
 	<thead>
 		<tr>
-			<th align="left"><?php esc_html_e( 'Level', 'ai-logger' ); ?></th>
-			<th align="left"><?php esc_html_e( 'Channel', 'ai-logger' ); ?></th>
-			<th align="left"><?php esc_html_e( 'Message', 'ai-logger' ); ?></th>
-			<th align="left"><?php esc_html_e( 'Context', 'ai-logger' ); ?></th>
+			<th><?php esc_html_e( 'Level', 'ai-logger' ); ?></th>
+			<th><?php esc_html_e( 'Channel', 'ai-logger' ); ?></th>
+			<th><?php esc_html_e( 'Message', 'ai-logger' ); ?></th>
+			<th><?php esc_html_e( 'Data', 'ai-logger' ); ?></th>
 		</tr>
 	</thead>
 	<tbody>
 		<?php foreach ( $logs as $log ) : ?>
-			<tr
-				<?php if ( $log['level'] >= Logger::ALERT ) : ?>
-					bgcolor="red"
-				<?php elseif ( $log['level'] >= Logger::ERROR ) : ?>
-					bgcolor="orange"
-				<?php endif; ?>
-			>
+			<?php $view = new Log_View( (array) $log ); ?>
+			<tr>
 				<td>
-					<?php echo esc_html( $log['level_name'] ?? '' ); ?>
+					<?php echo Log_View::level_label( $view->level() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<br />
-					<?php echo esc_html( date_i18n( $ai_logger_timestamp_format, $log['datetime']->format( 'U' ), false ) ); ?>
+					<?php echo esc_html( $view->datetime() ? wp_date( 'm/d/Y H:i:s', $view->datetime()->getTimestamp() ) : '' ); ?>
 				</td>
-				<td><?php echo esc_html( $log['channel'] ?? '' ); ?></td>
-				<td><?php echo esc_html( $log['message'] ?? '' ); ?></td>
+				<td><?php echo esc_html( $view->channel() ); ?></td>
+				<td><?php echo Log_View::escape( $view->message() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td>
 				<td>
-					<?php
-					if ( ! empty( $log['context'] ) ) {
-						printf( '<code>%s</code>', wp_json_encode( $log['context'] ) );
-					}
-
-					if ( ! empty( $log['extra'] ) ) {
-						printf( '<code>%s</code>', wp_json_encode( $log['extra'] ) );
-					}
-					?>
+					<?php foreach ( [ $log['context'] ?? [], $log['extra'] ?? [] ] as $data ) : ?>
+						<?php if ( ! empty( $data ) ) : ?>
+							<details>
+								<summary><?php echo esc_html( implode( ', ', array_slice( array_keys( (array) $data ), 0, 3 ) ) ); ?>…</summary>
+								<pre class="ai-log-pre"><?php echo Log_View::escape( Log_View::format_value( $data )['text'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></pre>
+							</details>
+						<?php endif; ?>
+					<?php endforeach; ?>
 				</td>
 			</tr>
 		<?php endforeach; ?>

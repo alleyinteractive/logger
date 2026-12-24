@@ -15,6 +15,13 @@ CHANGELOG](https://keepachangelog.com/en/1.0.0/).
 - Rename the WP-CLI commands. `wp ai-logger list` replaces `display` and `display-object`, and `wp ai-logger generate` accepts `--post` and `--term` instead of `generate-for-object`. The old names still work, with a warning.
 - Add `wp ai-logger get <id>` and `wp ai-logger delete <id>...`.
 - `wp ai-logger list`: add `--after`, `--before` and `--fields`, and read logs in batches.
+- Make a single log easier to read: a summary at the top, wrapped and collapsible values with copy buttons, a button to copy the log as Markdown, and a link back to all logs.
+- Show the backtrace as a story from the request to the log: grouped by plugin, with the hooks that WordPress ran in between. It's open where the site's own code started, and WordPress and package steps are collapsed. A button expands or collapses all steps. Use the `ai_logger_is_site_code` filter to change which files belong to the site.
+- Save the names of the running hooks with a log. The values passed to them aren't saved.
+- Save the code of the site's own steps in the backtrace, instead of the steps closest to the log.
+- Highlight code without loading Prism from a CDN.
+- Logs can no longer be edited or added by hand in the admin.
+- Escape the data of logs displayed on a post or term.
 - Add the `ai_logger_garbage_collector_cron_interval` filter.
 - Fix expired logs that aren't published, such as drafts, never being deleted.
 - Fix `wp ai-logger cleanup` repeating the same batch forever when a log can't be deleted.

@@ -2,70 +2,475 @@
 Logger Admin Styles
 */
 
-/* Reverse the order of the content (left on top, meta boxes below) */
-.post-type-ai_log #post-body {
+/* WordPress's button styles would show hidden buttons. */
+.post-type-ai_log [data-ai-log-expand][hidden],
+.post-type-ai_log [data-ai-log-expand-all][hidden] {
+  display: none;
+}
+
+/* Level labels. The text has a contrast of at least 4.5:1 on each background. */
+.ai-log-level {
+  background: #e5e5e5;
+  border-radius: 3px;
+  color: #2c3338;
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+.ai-log-level--info {
+  background: #dcebf7;
+  color: #0a4b78;
+}
+
+.ai-log-level--notice {
+  background: #d9f0e0;
+  color: #005c12;
+}
+
+.ai-log-level--warning {
+  background: #fcf0c3;
+  color: #614200;
+}
+
+.ai-log-level--error {
+  background: #facfd2;
+  color: #8a2424;
+}
+
+.ai-log-level--critical,
+.ai-log-level--alert,
+.ai-log-level--emergency {
+  background: #8a2424;
+  color: #fff;
+}
+
+.ai-log-muted {
+  color: #646970;
+}
+
+/* Single log */
+.ai-log-back {
+  margin: 8px 0 16px;
+}
+
+.post-type-ai_log #ai-logger-log-display .inside {
+  margin: 0;
+  padding: 16px;
+}
+
+/* A log can't be moved or closed, it's the whole screen. */
+.post-type-ai_log #ai-logger-log-display .postbox-header {
+  display: none;
+}
+
+.ai-log-display {
+  overflow-wrap: anywhere;
+}
+
+.ai-log-display h3 {
+  font-size: 14px;
+  margin: 24px 0 8px;
+}
+
+.ai-log-header {
+  align-items: flex-start;
   display: flex;
-  flex-direction: column-reverse;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
 }
 
-/* Force the post title to the top of the page */
-.post-type-ai_log #post-body-content {
-  order: 1;
+.ai-log-header__title {
+  flex: 1 1 300px;
+  min-width: 0;
 }
 
-/* Ensure tables are constrained and don't overflow the page */
-.post-type-ai_log .ai-log-display table {
+.ai-log-header__title .ai-log-value {
+  margin-top: 8px;
+}
+
+.ai-log-display h3 .ai-log-muted {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* WordPress has more specific styles for headings in a box. */
+.post-type-ai_log #poststuff .ai-log-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0;
+  padding: 0;
+  white-space: pre-wrap;
+}
+
+.ai-log-summary {
+  border-block: 1px solid #dcdcde;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin: 16px 0 0;
+  padding: 12px 0;
+}
+
+.ai-log-summary__wide {
+  flex-basis: 100%;
+}
+
+.ai-log-summary dt {
+  color: #646970;
+  font-size: 12px;
+}
+
+.ai-log-summary dd {
+  margin: 0;
+}
+
+.ai-log-data {
+  border: 1px solid #dcdcde;
+  border-collapse: collapse;
   table-layout: fixed;
+  width: 100%;
 }
-.post-type-ai_log .ai-log-display table tbody td,
-.post-type-ai_log .ai-log-display table thead th {
+
+.ai-log-data th,
+.ai-log-data td {
+  border-top: 1px solid #dcdcde;
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.ai-log-data th {
+  font-weight: 400;
   width: 180px;
 }
 
-.post-type-ai_log .ai-log-display table tbody td + td,
-.post-type-ai_log .ai-log-display table thead th + th {
-  width: auto;
+.ai-log-data code {
+  background: none;
+  padding: 0;
 }
 
-/* Style the <pre> tags */
-.post-type-ai_log .ai-log-display pre {
+.ai-log-word {
+  color: #646970;
+}
+
+.ai-log-value {
+  --ai-log-background: #f6f7f7;
+  background: var(--ai-log-background);
+  position: relative;
+}
+
+.ai-log-value pre {
+  margin: 0;
+  padding: 8px;
+  white-space: pre-wrap;
+}
+
+.ai-log-value.is-collapsed > [data-ai-log-text] {
+  max-height: var(--ai-log-height);
+  overflow: hidden;
+}
+
+.ai-log-value.is-collapsed::after {
+  background: linear-gradient(to bottom, transparent, var(--ai-log-background));
+  bottom: 0;
+  content: "";
+  height: min(80px, 60%);
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+}
+
+.ai-log-value--h2 {
+  --ai-log-background: #fff;
+}
+
+/*
+ * The buttons are on top of the value, so that they never move its text. They
+ * show on hover, when reached by keyboard, and always on touch screens.
+ */
+.ai-log-value__actions {
+  align-items: flex-end;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  transition: opacity 150ms ease;
+  z-index: 1;
+}
+
+.ai-log-value:hover > .ai-log-value__actions,
+.ai-log-value:has(:focus-visible) > .ai-log-value__actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .ai-log-value__actions {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-log-value__actions {
+    transition: none;
+  }
+}
+
+/* Makes room for "Expand", so that it isn't on top of readable text. */
+.ai-log-value.is-collapsed:hover::after,
+.ai-log-value.is-collapsed:has(:focus-visible)::after {
+  background-image: linear-gradient(to bottom, transparent, var(--ai-log-background) calc(100% - 40px));
+  height: min(100px, 100%);
+}
+
+@media (hover: none) {
+  .ai-log-value.is-collapsed::after {
+    background-image: linear-gradient(to bottom, transparent, var(--ai-log-background) calc(100% - 40px));
+    height: min(100px, 100%);
+  }
+}
+
+/* The first class is needed to override WordPress's styles for small buttons. */
+.ai-log-display .ai-log-value__actions .button {
+  align-items: center;
+  background: #fff;
+  /* Keeps text away from the border. */
+  box-shadow: 0 0 0 4px var(--ai-log-background);
+  display: inline-flex;
+  height: 24px;
+  justify-content: center;
+  line-height: 1;
+  margin: 0;
+  min-height: 0;
+  pointer-events: auto;
+}
+
+.ai-log-display .ai-log-value__actions .button[hidden] {
+  display: none;
+}
+
+.ai-log-display .ai-log-value__actions .button:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 1px;
+}
+
+.ai-log-display .ai-log-value__actions .ai-log-value__copy {
+  padding: 0;
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 24px;
+}
+
+.ai-log-value__copy .dashicons {
+  font-size: 16px;
+  height: 16px;
+  line-height: 1;
+  width: 16px;
+}
+
+.ai-log-value__copy:not(.is-copied) .ai-log-icon-copied,
+.ai-log-value__copy:not(.is-failed) .ai-log-icon-failed,
+.ai-log-value__copy.is-copied .ai-log-icon-copy,
+.ai-log-value__copy.is-failed .ai-log-icon-copy {
+  display: none;
+}
+
+.ai-log-value__copy.is-copied {
+  color: #005c12;
+}
+
+/* Keeps "Collapse" on screen while reading a long value. */
+.ai-log-display .ai-log-value__actions .ai-log-value__expand {
+  bottom: 8px;
+  margin-bottom: 8px;
+  position: sticky;
+}
+
+/* Logs saved to a post or term */
+.meta-box-logs .ai-log-pre {
+  margin: 8px 0;
+  max-height: 300px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Backtrace */
+.ai-log-backtrace-header {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin: 24px 0 8px;
+}
+
+.ai-log-display .ai-log-backtrace-header h3 {
   margin: 0;
 }
 
-.post-type-ai_log .ai-log-display pre:not([class*="language-"]) {
-  background: rgba(0, 0, 0, 0.07);
-  max-width: 100%;
-  padding: 5px;
+.ai-log-backtrace {
+  border: 1px solid #dcdcde;
 }
 
-/* Style the backtrace */
-.ai-log-backtrace details {
-  border: 1px solid #ddd;
+.ai-log-step,
+.ai-log-steps {
+  border-top: 1px solid #dcdcde;
 }
 
-.ai-log-backtrace details:not(:last-child) {
-  border-bottom: none;
+.ai-log-backtrace > :first-child {
+  border-top: 0;
 }
 
-.ai-log-backtrace details summary {
-  border-bottom: 1px solid transparent;
-  cursor: pointer;
+.ai-log-step summary,
+div.ai-log-step,
+.ai-log-steps > summary {
   padding: 8px;
 }
 
-.ai-log-backtrace details[open] summary {
-  border-bottom-color: #ddd;
+.ai-log-step summary,
+.ai-log-steps > summary {
+  cursor: pointer;
 }
 
-.ai-log-backtrace details summary:hover {
-  background: #f9f9f9;
+.ai-log-steps > summary {
+  background: #f6f7f7;
+  color: #50575e;
 }
 
-.ai-log-backtrace details pre {
+.ai-log-steps .ai-log-step {
+  margin-left: 16px;
+}
+
+.ai-log-step code {
+  font-weight: 600;
+}
+
+.ai-log-step summary > code,
+div.ai-log-step > code {
+  background: none;
+  padding: 0;
+}
+
+.ai-log-steps > summary strong {
+  color: #1d2327;
+}
+
+.ai-log-owner {
+  border-top: 1px solid #dcdcde;
+  color: #1d2327;
+  font-size: 13px;
   margin: 0;
+  padding: 8px 8px 4px;
 }
 
-.ai-log-backtrace details p {
-  padding: 10px;
+.ai-log-owner + .ai-log-step {
+  border-top: 0;
+}
+
+/* Steps are inside the plugin that is named above them. */
+.ai-log-backtrace > .ai-log-step {
+  padding-left: 16px;
+}
+
+.ai-log-step > p {
   margin: 0;
+  padding: 0 8px 8px;
+}
+
+.ai-log-note {
+  background: #dcebf7;
+  border-radius: 3px;
+  color: #0a4b78;
+  font-size: 12px;
+  margin-left: 4px;
+  padding: 2px 6px;
+}
+
+/* The step with the label is visible once its group is open. */
+.ai-log-steps[open] > summary .ai-log-note {
+  display: none;
+}
+
+.ai-log-code {
+  background: #f6f7f7;
+  margin: 0;
+  overflow-x: auto;
+  padding: 8px 0;
+  tab-size: 4;
+}
+
+.ai-log-code code {
+  background: none;
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  margin: 0;
+  min-width: max-content;
+  padding: 0;
+}
+
+.ai-log-code__line {
+  display: inline-block;
+  min-width: 100%;
+  padding-right: 8px;
+}
+
+/* The number isn't part of the text, so it isn't copied. */
+.ai-log-code__line::before {
+  color: #646970;
+  content: attr(data-line);
+  display: inline-block;
+  margin-right: 12px;
+  text-align: right;
+  width: 48px;
+}
+
+.ai-log-code__line[aria-current] {
+  background: #fcf0c3;
+  box-shadow: inset 3px 0 0 #996800;
+}
+
+.ai-log-code__comment {
+  color: #5c6268;
+}
+
+.ai-log-code__string {
+  color: #005c12;
+}
+
+.ai-log-code__variable {
+  color: #7a3e00;
+}
+
+.ai-log-code__keyword {
+  color: #0a4b78;
+}
+
+.ai-log-server summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 24px 0 8px;
+}
+
+@media screen and (max-width: 600px) {
+  .ai-log-data th,
+  .ai-log-data td {
+    display: block;
+    width: auto;
+  }
+
+  .ai-log-data td {
+    border-top: 0;
+    padding-top: 0;
+  }
 }

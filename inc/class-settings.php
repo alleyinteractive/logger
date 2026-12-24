@@ -12,11 +12,11 @@ namespace AI_Logger;
  */
 class Settings {
 	/**
-	 * Prism version.
+	 * Version of the plugin's own styles and scripts.
 	 *
 	 * @var string
 	 */
-	public const PRISM_VERSION = '1.29.0';
+	public const ASSETS_VERSION = '3.0.0';
 
 	/**
 	 * Class instance.
@@ -294,7 +294,14 @@ class Settings {
 	}
 
 	/**
-	 * Enqueue admin styles for ai_log posts.
+	 * Enqueue the styles for displaying logs.
+	 */
+	public static function enqueue_styles(): void {
+		wp_enqueue_style( 'ai-logger-admin', AI_LOGGER_URL . 'static/css/admin.css', [ 'dashicons' ], static::ASSETS_VERSION );
+	}
+
+	/**
+	 * Enqueue admin assets for ai_log posts.
 	 */
 	public function on_admin_enqueue_scripts() {
 		$screen = get_current_screen();
@@ -303,14 +310,14 @@ class Settings {
 			return;
 		}
 
-		wp_enqueue_style( 'ai-logger-admin', AI_LOGGER_URL . 'static/css/admin.css', [], '0.1' );
-		wp_enqueue_style( 'prism', 'https://cdnjs.cloudflare.com/ajax/libs/prism/' . static::PRISM_VERSION . '/themes/prism.min.css', [], static::PRISM_VERSION );
-		wp_enqueue_style( 'prism-line-numbers', 'https://cdnjs.cloudflare.com/ajax/libs/prism/' . static::PRISM_VERSION . '/plugins/line-numbers/prism-line-numbers.css', [], static::PRISM_VERSION );
-		wp_enqueue_style( 'prism-line-highlight', 'https://cdnjs.cloudflare.com/ajax/libs/prism/' . static::PRISM_VERSION . '/plugins/line-highlight/prism-line-highlight.min.css', [], static::PRISM_VERSION );
-		wp_enqueue_script( 'prism', 'https://cdnjs.cloudflare.com/ajax/libs/prism/' . static::PRISM_VERSION . '/prism.min.js', [], static::PRISM_VERSION, true );
-		wp_enqueue_script( 'prism-autoloader', 'https://cdnjs.cloudflare.com/ajax/libs/prism/' . static::PRISM_VERSION . '/plugins/autoloader/prism-autoloader.js', [ 'prism' ], static::PRISM_VERSION, true );
-		wp_enqueue_script( 'prism-line-numbers', 'https://cdnjs.cloudflare.com/ajax/libs/prism/' . static::PRISM_VERSION . '/plugins/line-numbers/prism-line-numbers.min.js', [ 'prism' ], static::PRISM_VERSION, true );
-		wp_enqueue_script( 'prism-line-highlight', 'https://cdnjs.cloudflare.com/ajax/libs/prism/' . static::PRISM_VERSION . '/plugins/line-highlight/prism-line-highlight.min.js', [ 'prism' ], static::PRISM_VERSION, true );
+		static::enqueue_styles();
+
+		// The rest is only used by a single log.
+		if ( 'post' !== $screen->base ) {
+			return;
+		}
+
+		wp_enqueue_script( 'ai-logger-log-display', AI_LOGGER_URL . 'static/js/log-display.js', [ 'wp-i18n' ], static::ASSETS_VERSION, true );
 	}
 
 	/**

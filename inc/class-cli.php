@@ -203,6 +203,7 @@ final class CLI {
 	 *   - json
 	 *   - csv
 	 *   - yaml
+	 *   - markdown
 	 * ---
 	 *
 	 * ## EXAMPLES
@@ -212,6 +213,9 @@ final class CLI {
 	 *
 	 *     # Get only the data of a log, as JSON.
 	 *     $ wp ai-logger get 123 --field=data --format=json
+	 *
+	 *     # Get a log for a ticket or a coding agent.
+	 *     $ wp ai-logger get 123 --format=markdown
 	 *
 	 * @param array $args Arguments for the command.
 	 * @param array $assoc_args Associated flags for the command.
@@ -224,8 +228,20 @@ final class CLI {
 			WP_CLI::error( "Log {$log_id} has no data." );
 		}
 
-		$formatter = new WP_CLI\Formatter( $assoc_args, self::FIELDS );
-		$formatter->display_item( $this->get_row( $record, $log_id ) );
+		$view = new Log_View( $record );
+
+		if ( 'markdown' === ( $assoc_args['format'] ?? '' ) ) {
+			WP_CLI::line( $view->to_markdown( admin_url( "post.php?post={$log_id}&action=edit" ) ) );
+
+			return;
+		}
+
+		$row = $this->get_row( $record, $log_id ) + [
+			'backtrace' => array_map( Log_View::describe_step( ... ), $view->backtrace() ),
+		];
+
+		$formatter = new WP_CLI\Formatter( $assoc_args, array_keys( $row ) );
+		$formatter->display_item( $row );
 	}
 
 	/**
