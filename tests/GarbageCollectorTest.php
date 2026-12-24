@@ -13,6 +13,33 @@ class GarbageCollectorTest extends Test_Case {
 		$this->assertInCronQueue( AI_Logger_Garbage_Collector::CRON_HOOK );
 	}
 
+	public function test_the_cron_interval_can_be_changed() {
+		add_filter( 'ai_logger_garbage_collector_cron_interval', fn () => 'daily' );
+		AI_Logger_Garbage_Collector::schedule();
+		$this->assertSame( 'daily', wp_get_schedule( AI_Logger_Garbage_Collector::CRON_HOOK ) );
+
+		// Running again must not move the next run.
+		$next = wp_next_scheduled( AI_Logger_Garbage_Collector::CRON_HOOK );
+		AI_Logger_Garbage_Collector::schedule();
+		$this->assertSame( $next, wp_next_scheduled( AI_Logger_Garbage_Collector::CRON_HOOK ) );
+
+		// An interval that doesn't exist falls back to the default instead of stopping the cleanup.
+		add_filter( 'ai_logger_garbage_collector_cron_interval', fn () => 'nope', 20 );
+		AI_Logger_Garbage_Collector::schedule();
+		$this->assertSame( 'every_three_hours', wp_get_schedule( AI_Logger_Garbage_Collector::CRON_HOOK ) );
+	}
+
+	public function test_scheduled_run_deletes_drafts() {
+		$log_id = static::factory()->post->for( 'ai_log' )->create( [
+			'post_date'   => date( 'Y-m-d H:i:s', strtotime( '-1 month' ) ),
+			'post_status' => 'draft',
+		] );
+
+		AI_Logger_Garbage_Collector::run_cleanup();
+
+		$this->assertNull( get_post( $log_id ) );
+	}
+
 	public function test_it_runs_cleanup() {
 		$this->expectApplied( 'ai_logger_garbage_collector_max_age' )->andReturnInteger();
 
@@ -49,7 +76,7 @@ class GarbageCollectorTest extends Test_Case {
 		$this->assertInstanceOf( \WP_Post::class, get_post( $newest ) );
 	}
 
-	public function test_cleanup_recounts_terms_once_per_batch() {
+	public function test_cleanup_recounts_terms_once() {
 		$term_id = static::factory()->term->create( [ 'taxonomy' => Data_Structures::TAXONOMY_LEVEL ] );
 
 		$old_logs = static::factory()->post->for( 'ai_log' )->create_many( 3, [

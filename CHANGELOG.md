@@ -8,6 +8,18 @@ CHANGELOG](https://keepachangelog.com/en/1.0.0/).
 - **Breaking:** Require PHP 8.4. CI now tests PHP 8.4, 8.5 and 8.6. Sites on PHP 8.2 or 8.3 can stay on Logger 2.x.
 - **Breaking:** Stop requiring `mantle-framework/support`. A site that uses Mantle's helpers but relied on Logger to install them must now require the package itself.
 - Support Monolog 3 alongside Monolog 2. Saved logs have the same structure with both. A site that moves to Monolog 3 must update its own handlers and processors, which receive a `LogRecord` instead of an array.
+- **Breaking:** `wp ai-logger` prints site logs with the WP-CLI method that fits their level. Debug logs only show with `--debug`, and warnings and errors go to STDERR. A logged error still doesn't stop the script.
+- `wp ai-logger cleanup`: add `--dry-run`, `--max-age`, `--log-context`, `--level`, `--limit` and `--batch-size`, show progress, and report how many logs were deleted.
+- `wp ai-logger cleanup --fast` deletes directly from the database, for clearing millions of logs.
+- Recount terms once per cleanup instead of once per batch.
+- Rename the WP-CLI commands. `wp ai-logger list` replaces `display` and `display-object`, and `wp ai-logger generate` accepts `--post` and `--term` instead of `generate-for-object`. The old names still work, with a warning.
+- Add `wp ai-logger get <id>` and `wp ai-logger delete <id>...`.
+- `wp ai-logger list`: add `--after`, `--before` and `--fields`, and read logs in batches.
+- Add the `ai_logger_garbage_collector_cron_interval` filter.
+- Fix expired logs that aren't published, such as drafts, never being deleted.
+- Fix `wp ai-logger cleanup` repeating the same batch forever when a log can't be deleted.
+- Fix example logs for a post or term saving to the wrong one.
+- Fix empty columns when displaying the logs of a post or term.
 - Escape nested context and extra values in the log details view.
 
 ## 2.7.1

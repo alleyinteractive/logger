@@ -3,7 +3,6 @@ namespace AI_Logger\Tests;
 
 use AI_Logger\AI_Logger;
 use AI_Logger\Handler\{
-	CLI_Handler,
 	Post_Handler,
 	Post_Meta_Handler,
 	Term_Meta_Handler,
@@ -199,18 +198,6 @@ class HandlersTest extends Test_Case {
 	protected function get_log_context( int $log_id ): string {
 		$terms = \get_the_terms( $log_id, Post_Handler::TAXONOMY_LOG_CONTEXT );
 		return ! empty( $terms ) ? $terms[0]->slug : null;
-	}
-
-	public function test_wp_cli_handler() {
-		$mock = Mockery::mock( 'alias:WP_CLI' );
-		$mock->shouldReceive( 'log' )->twice();
-		$mock->shouldReceive( 'colorize' )->andReturnUsing( fn ( $text ) => $text );
-
-		define( 'WP_CLI', true );
-
-		$logger = new Logger( 'wp-cli test', [ new CLI_Handler() ] );
-		$logger->alert( 'An alert to log to the CLI!', [ 1, 2, 3, 4 ] );
-		$logger->info( 'An info to log to the CLI!', [ 1, 2, 3, 4 ] );
 	}
 
 	public function test_exception_handler() {

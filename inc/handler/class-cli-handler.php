@@ -19,6 +19,9 @@ class CLI_Handler extends AbstractProcessingHandler {
 	/**
 	 * Write a log to the wp-cli.
 	 *
+	 * Uses the WP-CLI method that fits the level, so `--debug` and `--quiet` work
+	 * and problems go to STDERR.
+	 *
 	 * @link https://github.com/php-fig/log/blob/master/Psr/Log/AbstractLogger.php
 	 *
 	 * @param array|LogRecord $record Log Record.
@@ -36,16 +39,16 @@ class CLI_Handler extends AbstractProcessingHandler {
 
 		$message = "Logger [{$record['level_name']}]: {$record['message']}";
 
-		if ( Logger::ERROR === $record['level'] ) {
-			$message = \WP_CLI::colorize( '%R' . $message . '%n' );
-		} elseif ( Logger::WARNING === $record['level'] ) {
-			$message = \WP_CLI::colorize( '%y' . $message . '%n' );
-		} elseif ( Logger::INFO === $record['level'] ) {
-			$message = \WP_CLI::colorize( '%g' . $message . '%n' );
-		} elseif ( Logger::DEBUG === $record['level'] ) {
-			$message = \WP_CLI::colorize( '%b' . $message . '%n' );
+		if ( $record['level'] >= Logger::ERROR ) {
+			// Print the error without stopping the script: a logged error is
+			// often one failed item in a longer run.
+			\WP_CLI::error( $message, false );
+		} elseif ( $record['level'] >= Logger::WARNING ) {
+			\WP_CLI::warning( $message );
+		} elseif ( $record['level'] >= Logger::INFO ) {
+			\WP_CLI::log( $message );
+		} else {
+			\WP_CLI::debug( $message, 'ai-logger' );
 		}
-
-		\WP_CLI::log( $message );
 	}
 }
