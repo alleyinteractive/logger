@@ -108,13 +108,7 @@ abstract class Meta_Handler extends AbstractProcessingHandler implements Handler
 	 * @param array $record Log Record.
 	 */
 	protected function write_log_record( array $record ) {
-		\add_metadata(
-			$this->get_meta_type(),
-			$this->object_id,
-			$this->log_key,
-			$record,
-			false
-		);
+		Record::save( $this->get_meta_type(), $this->object_id, $this->log_key, $record );
 	}
 
 	/**
@@ -164,11 +158,27 @@ abstract class Meta_Handler extends AbstractProcessingHandler implements Handler
 	 * @return Meta_Handler
 	 */
 	public function rotate( int $days = 7 ): Meta_Handler {
-		$logs   = \get_metadata( $this->get_meta_type(), $this->object_id, $this->log_key, false );
+		global $wpdb;
+
+		$type   = $this->get_meta_type();
+		$table  = \_get_meta_table( $type );
 		$cutoff = time() - $days * DAY_IN_SECONDS;
-		foreach ( $logs as $log ) {
-			if ( $cutoff > $log[3] ) {
-				\delete_metadata( $this->get_meta_type(), $this->object_id, $this->log_key, $log );
+
+		// Delete by ID, since logs can be identical.
+		$meta_ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare( 'SELECT meta_id FROM %i WHERE %i = %d AND meta_key = %s', $table, "{$type}_id", $this->object_id, $this->log_key )
+		);
+
+		foreach ( $meta_ids as $meta_id ) {
+			$log = \get_metadata_by_mid( $type, (int) $meta_id )->meta_value ?? null;
+
+			// Logs from before 2.0 are lists, with the time as the fourth value.
+			$time = is_array( $log ) ? ( $log['datetime'] ?? $log[3] ?? null ) : null;
+			$time = $time instanceof \DateTimeInterface ? $time->getTimestamp() : $time;
+
+			// Keep anything without a known time.
+			if ( is_numeric( $time ) && $cutoff > (int) $time ) {
+				\delete_metadata_by_mid( $type, (int) $meta_id );
 			}
 		}
 
