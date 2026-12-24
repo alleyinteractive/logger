@@ -13,7 +13,7 @@ See the [wiki](https://github.com/alleyinteractive/logger/wiki) for complete inf
 
 ## Installation
 
-Logger requires PHP 8.2 and Composer to run properly.
+Logger requires PHP 8.4 and Composer to run properly.
 
 ```bash
 composer require alleyinteractive/logger
