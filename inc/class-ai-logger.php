@@ -62,6 +62,14 @@ class AI_Logger implements LoggerInterface {
 	}
 
 	/**
+	 * Copy the Monolog logger too, so that changing a copy of this object doesn't
+	 * change the logger that the rest of the site uses.
+	 */
+	public function __clone() {
+		$this->logger = clone $this->logger;
+	}
+
+	/**
 	 * Retrieve the logger instance.
 	 *
 	 * @return Logger

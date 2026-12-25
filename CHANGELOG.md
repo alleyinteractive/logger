@@ -28,6 +28,11 @@ CHANGELOG](https://keepachangelog.com/en/1.0.0/).
 - Fix `wp ai-logger cleanup` repeating the same batch forever when a log can't be deleted.
 - Fix example logs for a post or term saving to the wrong one.
 - Fix empty columns when displaying the logs of a post or term.
+- **Breaking:** `with_context()`, `with_handlers()`, `with_processors()`, `to_post()` and `to_term()` no longer change the shared logger. A log could be saved with another log's context, and logs for the site could end up on a post. Code that calls them only to set up the shared logger must use the `ai_logger_handlers` and `ai_logger_processors` filters instead.
+- Fix backslashes being removed from saved logs, and from the objects that were logged.
+- Fix logs with binary data that couldn't be read back.
+- Fix an error when logging an enum or a read-only object.
+- Fix `rotate()` deleting every log of a post or term, instead of only old ones.
 - Escape nested context and extra values in the log details view.
 
 ## 2.7.1

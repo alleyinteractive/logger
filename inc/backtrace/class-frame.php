@@ -56,9 +56,8 @@ class Frame extends SpatieFrame {
 
 		// Escape the class name to prevent issues when storing backslashes.
 		if ( ! empty( $instance->class ) ) {
-			// Convert backslashes to forward slashes for storage. For an unknown
-			// reason, the backslashes are being stripped out when storing the class
-			// name. This is a workaround to prevent that.
+			// Classes are saved with forward slashes, because backslashes used to be
+			// removed when saving. Kept so that all saved logs are the same.
 			$instance->class = str_replace( '\\', '/', $instance->class );
 		}
 

@@ -220,14 +220,15 @@ class Post_Handler extends AbstractProcessingHandler implements Handler_Interfac
 			];
 
 			$log_post_id = \wp_insert_post(
-				[
+				// WordPress removes slashes before saving.
+				\wp_slash( [
 					'comment_status' => 'closed',
 					'ping_status'    => 'closed',
 					'post_content'   => implode( PHP_EOL, $content ),
 					'post_status'    => 'publish',
 					'post_title'     => $log['message'],
 					'post_type'      => static::POST_TYPE,
-				]
+				] )
 			);
 
 			if ( ! empty( $log_post_id ) ) {
@@ -252,7 +253,7 @@ class Post_Handler extends AbstractProcessingHandler implements Handler_Interfac
 					);
 				}
 
-				\update_post_meta( $log_post_id, '_logger_record', $log );
+				Record::save( 'post', $log_post_id, '_logger_record', $log );
 
 				$this->assign_terms( $log_post_id, $level, static::TAXONOMY_LOG_LEVEL );
 
