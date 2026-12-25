@@ -17,7 +17,7 @@ use WP_Hook;
  */
 class Frame extends SpatieFrame {
 	/**
-	 * Hook methods to ignore.
+	 * WordPress functions that run a hook.
 	 *
 	 * @var array<string>
 	 */
@@ -29,6 +29,13 @@ class Frame extends SpatieFrame {
 	 * @var array
 	 */
 	public array $snippet;
+
+	/**
+	 * Name of the hook, if this frame is WordPress running one.
+	 *
+	 * @var string|null
+	 */
+	public ?string $hook = null;
 
 	/**
 	 * Create a new instance from a SpatieFrame.
@@ -59,6 +66,36 @@ class Frame extends SpatieFrame {
 	}
 
 	/**
+	 * Add the names of the hooks that are running to their frames.
+	 *
+	 * Must be called while the log is written. Only the names are saved: the
+	 * arguments of a hook can have private data.
+	 *
+	 * @param Frame[] $frames Frames, starting from the log.
+	 */
+	public static function add_hooks( array $frames ): void {
+		$frames = array_values( array_filter( $frames, fn ( Frame $frame ) => $frame->runs_hook() ) );
+		$hooks  = array_reverse( array_values( (array) ( $GLOBALS['wp_current_filter'] ?? [] ) ) );
+
+		// WordPress doesn't remove a hook that was stopped by an exception, and plugins can
+		// change the list. No name is better than a wrong one.
+		if ( count( $frames ) !== count( $hooks ) ) {
+			return;
+		}
+
+		foreach ( $frames as $i => $frame ) {
+			$frame->hook = is_string( $hooks[ $i ] ) ? $hooks[ $i ] : null;
+		}
+	}
+
+	/**
+	 * Check if this frame is WordPress running a hook.
+	 */
+	private function runs_hook(): bool {
+		return ! $this->class && in_array( $this->method, self::HOOK_METHODS, true );
+	}
+
+	/**
 	 * Load the code snippet for this frame.
 	 *
 	 * @param int $line_count Number of lines to load.
@@ -70,10 +107,16 @@ class Frame extends SpatieFrame {
 			return;
 		}
 
-		if ( ! $this->class && in_array( $this->method, self::HOOK_METHODS, true ) ) {
+		if ( $this->runs_hook() ) {
 			return;
 		}
 
-		$this->snippet = $this->getSnippet( $line_count );
+		$snippet = $this->getSnippet( $line_count );
+
+		// Some files have binary data, such as WP-CLI's phar. The database would cut the
+		// log off at that point, and it couldn't be read anymore.
+		if ( preg_match( '//u', implode( "\n", $snippet ) ) ) {
+			$this->snippet = $snippet;
+		}
 	}
 }

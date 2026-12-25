@@ -16,6 +16,10 @@ namespace {
 			self::$output[] = [ 'log', $message ];
 		}
 
+		public static function line( string $message ): void {
+			self::$output[] = [ 'line', $message ];
+		}
+
 		public static function success( string $message ): void {
 			self::$output[] = [ 'success', $message ];
 		}

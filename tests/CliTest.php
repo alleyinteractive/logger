@@ -447,6 +447,15 @@ class CliTest extends Test_Case {
 		$this->assertSame( $log_id, $log['id'] );
 		$this->assertSame( 'One log', $log['message'] );
 		$this->assertSame( [ 'key' => 'value' ], $log['data'] );
+		$this->assertSame( [], $log['backtrace'] );
+
+		$this->cli->get( [ (string) $log_id ], [ 'format' => 'markdown' ] );
+
+		[ $method, $markdown ] = end( WP_CLI::$output );
+
+		$this->assertSame( 'line', $method );
+		$this->assertStringStartsWith( '## One log', $markdown );
+		$this->assertStringContainsString( "post.php?post={$log_id}&action=edit", $markdown );
 	}
 
 	public function test_delete(): void {
