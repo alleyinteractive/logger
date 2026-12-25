@@ -94,7 +94,7 @@ class Data_Structures {
 			static::TAXONOMY_CONTEXT,
 			static::POST_TYPE,
 			[
-				'labels'             => [
+				'labels'                => [
 					'name'                  => __( 'Context', 'ai-logger' ),
 					'singular_name'         => __( 'Context', 'ai-logger' ),
 					'search_items'          => __( 'Search Contexts', 'ai-logger' ),
@@ -110,13 +110,14 @@ class Data_Structures {
 					'menu_name'             => __( 'Contexts', 'ai-logger' ),
 					'not_found'             => __( 'No levels found', 'ai-logger' ),
 				],
-				'public'             => false,
-				'publicly_queryable' => false,
-				'show_ui'            => true,
-				'show_in_menu'       => true,
-				'show_admin_column'  => true,
-				'show_in_nav_menus'  => false,
-				'show_tagcloud'      => false,
+				'update_count_callback' => '_update_generic_term_count',
+				'public'                => false,
+				'publicly_queryable'    => false,
+				'show_ui'               => true,
+				'show_in_menu'          => true,
+				'show_admin_column'     => true,
+				'show_in_nav_menus'     => false,
+				'show_tagcloud'         => false,
 			]
 		);
 
@@ -124,7 +125,7 @@ class Data_Structures {
 			static::TAXONOMY_LEVEL,
 			static::POST_TYPE,
 			[
-				'labels'             => [
+				'labels'                => [
 					'name'                  => __( 'Levels', 'ai-logger' ),
 					'singular_name'         => __( 'Level', 'ai-logger' ),
 					'search_items'          => __( 'Search Levels', 'ai-logger' ),
@@ -140,11 +141,13 @@ class Data_Structures {
 					'menu_name'             => __( 'Levels', 'ai-logger' ),
 					'not_found'             => __( 'No levels found', 'ai-logger' ),
 				],
-				'public'             => false,
-				'publicly_queryable' => is_admin(),
-				'show_admin_column'  => true,
-				'show_in_nav_menus'  => false,
-				'show_tagcloud'      => false,
+				// Counts logs with any status, and doesn't need to read each log.
+				'update_count_callback' => '_update_generic_term_count',
+				'public'                => false,
+				'publicly_queryable'    => is_admin(),
+				'show_admin_column'     => true,
+				'show_in_nav_menus'     => false,
+				'show_tagcloud'         => false,
 			]
 		);
 	}
