@@ -40,7 +40,8 @@ class Data_Structures {
 		\add_action( 'init', [ $this, 'create_taxonomy' ] );
 		\add_action( 'add_meta_boxes', [ $this, 'add_meta_boxes' ] );
 		\add_action( 'edit_form_top', [ $this, 'render_back_link' ] );
-		\add_action( 'restrict_manage_posts', [ $this, 'add_taxonomy_filters' ] );
+
+		new Log_List();
 	}
 
 	/**
@@ -193,53 +194,6 @@ class Data_Structures {
 		}
 
 		include AI_LOGGER_PATH . '/template-parts/log-display.php'; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingCustomConstant
-	}
-
-	/**
-	 * Add taxonomy filters to allow the user to filter by context/level.
-	 *
-	 * @param string $post_type Current post type.
-	 */
-	public function add_taxonomy_filters( $post_type = '' ) {
-		if ( static::POST_TYPE !== $post_type ) {
-			return;
-		}
-
-		$this->taxonomy_dropdown( static::TAXONOMY_CONTEXT );
-		$this->taxonomy_dropdown( static::TAXONOMY_LEVEL );
-	}
-
-	/**
-	 * Render the taxonomy dropdown for a given taxonomy.
-	 *
-	 * @param string $taxonomy Taxonomy name.
-	 */
-	protected function taxonomy_dropdown( string $taxonomy ) {
-		$taxonomy_obj = get_taxonomy( $taxonomy );
-
-		if ( empty( $taxonomy_obj ) ) {
-			return;
-		}
-
-		wp_dropdown_categories(
-			[
-				'show_option_all' => esc_html(
-					sprintf(
-						/* translators: %s: Taxonomy name. */
-						__( 'Show All %s', 'ai-logger' ),
-						$taxonomy_obj->label,
-					),
-				),
-				'taxonomy'        => $taxonomy,
-				'name'            => $taxonomy,
-				'id'              => $taxonomy,
-				'hierarchical'    => true,
-				'selected'        => get_query_var( $taxonomy ),
-				'value_field'     => 'slug',
-				'show_count'      => false,
-				'hide_empty'      => false,
-			]
-		);
 	}
 
 	/**

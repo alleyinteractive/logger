@@ -20,6 +20,7 @@ CHANGELOG](https://keepachangelog.com/en/1.0.0/).
 - Save the names of the running hooks with a log. The values passed to them aren't saved.
 - Save the code of the site's own steps in the backtrace, instead of the steps closest to the log.
 - Highlight code without loading Prism from a CDN.
+- Improve the list of logs: colored levels, where each log came from, repeats on a page collapsed, and a link to all logs with the same message. The filter lists the 100 most used contexts instead of all of them.
 - Logs can no longer be edited or added by hand in the admin.
 - Escape the data of logs displayed on a post or term.
 - Add the `ai_logger_garbage_collector_cron_interval` filter.

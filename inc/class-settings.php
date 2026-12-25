@@ -312,6 +312,10 @@ class Settings {
 
 		static::enqueue_styles();
 
+		if ( 'edit' === $screen->base ) {
+			wp_enqueue_script( 'ai-logger-log-list', AI_LOGGER_URL . 'static/js/log-list.js', [], static::ASSETS_VERSION, true );
+		}
+
 		// The rest is only used by a single log.
 		if ( 'post' !== $screen->base ) {
 			return;

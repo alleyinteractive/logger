@@ -4,7 +4,8 @@ Logger Admin Styles
 
 /* WordPress's button styles would show hidden buttons. */
 .post-type-ai_log [data-ai-log-expand][hidden],
-.post-type-ai_log [data-ai-log-expand-all][hidden] {
+.post-type-ai_log [data-ai-log-expand-all][hidden],
+.post-type-ai_log [data-ai-log-repeats][hidden] {
   display: none;
 }
 
@@ -50,6 +51,46 @@ Logger Admin Styles
 
 .ai-log-muted {
   color: #646970;
+}
+
+/* List of logs */
+.post-type-ai_log .column-ai_log_level {
+  width: 90px;
+}
+
+.post-type-ai_log .column-ai_log_context {
+  width: 18%;
+}
+
+.post-type-ai_log .column-ai_log_time {
+  width: 175px;
+}
+
+.post-type-ai_log .ai-log-origin {
+  font-size: 12px;
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.ai-log-small-level {
+  display: none;
+}
+
+/* WordPress shows hidden rows on small screens. */
+.post-type-ai_log .wp-list-table tr[hidden] {
+  display: none !important;
+}
+
+/* Matches the width where WordPress only keeps the main column. */
+@media screen and (max-width: 782px) {
+  .ai-log-small-level {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .post-type-ai_log .wp-list-table .column-ai_log_level {
+    display: none !important;
+  }
 }
 
 /* Single log */
