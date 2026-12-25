@@ -8,8 +8,6 @@
 use AI_Logger\Backtrace\Frame;
 use AI_Logger\Data_Structures;
 
-use function Mantle\Support\Helpers\str;
-
 if ( empty( $log ) ) {
 	return;
 }
@@ -32,7 +30,7 @@ function ai_logger_render_legacy_backtrace( array $backtrace ): void {
 					/* translators: 1: File path, 2: Function name, 3: Line number, 4: Opening tag, 5: File path, 6: Closing tag, 7: Opening tag, 8: Line number, 9: Closing tag */
 					esc_html__( '%1$s%2$s%3$s in %4$s%5$s%6$s at line %7$s%8$s%9$s', 'ai-logger' ),
 					'<code>',
-					esc_html( str( $item['file'] ?? 'n/a' )->after( ABSPATH ) ),
+					esc_html( str_replace( ABSPATH, '', $item['file'] ?? 'n/a' ) ),
 					'</code>',
 					'<strong>',
 					esc_html( $function ),
@@ -124,7 +122,7 @@ function ai_logger_render_backtrace( array $backtrace ): void {
 						'</strong>',
 						'<strong>',
 						! empty( $item->class )
-							? esc_html( str( $item->class )->replace( '/', '\\' ) . '::' . $item->method )
+							? esc_html( str_replace( '/', '\\', $item->class ) . '::' . $item->method )
 							: esc_html( $item->method ),
 						'</strong>',
 					);
