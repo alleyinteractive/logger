@@ -7,10 +7,13 @@
 
 namespace AI_Logger\Handler;
 
+use AI_Logger\Record;
 use AI_Logger\Settings;
 use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\Handler\Handler;
+use Monolog\Level;
 use Monolog\Logger;
+use Monolog\LogRecord;
 
 /**
  * Filter handler to ignore certain log messages.
@@ -31,17 +34,18 @@ class Filter_Handler extends Handler {
 	 * @phpstan-param Level|LevelName|LogLevel::* $level
 	 */
 	public function __construct( $level = Logger::DEBUG ) {
-		$this->level = Logger::toMonologLevel( $level );
+		$level       = Logger::toMonologLevel( $level );
+		$this->level = $level instanceof Level ? $level->value : $level;
 	}
 
 	/**
 	 * Ignore a specific log message.
 	 * Returns true to stop bubbling if the log message is being filtered out.
 	 *
-	 * @param array $record Log Record.
+	 * @param array|LogRecord $record Log Record.
 	 */
-	public function handle( array $record ): bool {
-		if ( $this->is_record_filtered( $record ) ) {
+	public function handle( array|LogRecord $record ): bool {
+		if ( $this->is_record_filtered( Record::to_array( $record ) ) ) {
 			return true;
 		}
 
@@ -51,11 +55,11 @@ class Filter_Handler extends Handler {
 	/**
 	 * Checks whether the given record will be handled by this handler.
 	 *
-	 * @param array $record Log Record.
+	 * @param array|LogRecord $record Log Record.
 	 * @return bool
 	 */
-	public function isHandling( array $record ): bool {
-		return $record['level'] >= $this->level;
+	public function isHandling( array|LogRecord $record ): bool {
+		return Record::to_array( $record )['level'] >= $this->level;
 	}
 
 	/**

@@ -7,6 +7,7 @@
 
 namespace AI_Logger\Processor;
 
+use Monolog\LogRecord;
 use Monolog\Processor\ProcessorInterface;
 
 /**
@@ -16,10 +17,10 @@ class WordPress_User_Processor implements ProcessorInterface {
 	/**
 	 * Adds user context to the log record.
 	 *
-	 * @param array $record The record to process.
-	 * @return array The processed record
+	 * @param array|LogRecord $record The record to process.
+	 * @return array|LogRecord The processed record
 	 */
-	public function __invoke( array $record ): array {
+	public function __invoke( array|LogRecord $record ): array|LogRecord {
 		$user = wp_get_current_user();
 
 		if ( $user ) {

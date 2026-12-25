@@ -25,13 +25,23 @@ jobs:
       matrix:
         php: [8.4, 8.5, 8.6]
         wordpress: ["latest"]
+        monolog: [2]
+        include:
+          # Mantle, used by the tests, doesn't allow Monolog 3 yet
+          # (alleyinteractive/mantle-framework#1099), so install it as version 2.
+          - php: 8.4
+            wordpress: "latest"
+            monolog: 3
+          - php: 8.6
+            wordpress: "latest"
+            monolog: 3
     runs-on: ubuntu-latest
     # Cancel any existing runs of this workflow
     concurrency:
-      group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}-P${{ matrix.php }}-WP${{ matrix.wordpress }}
+      group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}-P${{ matrix.php }}-WP${{ matrix.wordpress }}-M${{ matrix.monolog }}
       cancel-in-progress: true
     # Name the job in the matrix
-    name: "PR Tests PHP ${{ matrix.php }} WordPress ${{ matrix.wordpress }}"
+    name: "PR Tests PHP ${{ matrix.php }} WordPress ${{ matrix.wordpress }} Monolog ${{ matrix.monolog }}"
     steps:
       - uses: actions/checkout@v7
 
@@ -46,6 +56,9 @@ jobs:
           php-version: '${{ matrix.php }}'
           wordpress-version: '${{ matrix.wordpress }}'
           skip-wordpress-install: 'true'
+          install-command: >-
+            composer ${{ matrix.monolog == 3 && 'require "monolog/monolog:3.x-dev as 2.11.1"' || 'install' }}
+            --prefer-dist --no-interaction --no-progress
   # The unit tests install Mantle, so they can't notice when the plugin's code
   # depends on a package that sites don't get.
   production-install:
