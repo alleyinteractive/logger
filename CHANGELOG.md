@@ -5,6 +5,7 @@ CHANGELOG](https://keepachangelog.com/en/1.0.0/).
 
 ## Unreleased
 
+- **Breaking:** Require PHP 8.4. CI now tests PHP 8.4, 8.5 and 8.6. Sites on PHP 8.2 or 8.3 can stay on Logger 2.x.
 - Escape nested context and extra values in the log details view.
 
 ## 2.7.1

@@ -7,7 +7,7 @@
  * Author: Alley Interactive
  * Author URI: https://alley.com/
  * Requires at least: 6.5
- * Requires PHP: 8.2
+ * Requires PHP: 8.4
  * Tested up to: 6.8
  *
  * @package AI_Logger
