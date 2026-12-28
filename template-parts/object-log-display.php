@@ -47,11 +47,11 @@ $ai_logger_timestamp_format = 'm/d/Y H:i:s';
 				<td>
 					<?php
 					if ( ! empty( $log['context'] ) ) {
-						printf( '<code>%s</code>', wp_json_encode( $log['context'] ) );
+						printf( '<code>%s</code>', esc_html( wp_json_encode( $log['context'] ) ) );
 					}
 
 					if ( ! empty( $log['extra'] ) ) {
-						printf( '<code>%s</code>', wp_json_encode( $log['extra'] ) );
+						printf( '<code>%s</code>', esc_html( wp_json_encode( $log['extra'] ) ) );
 					}
 					?>
 				</td>
