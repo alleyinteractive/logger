@@ -4,6 +4,8 @@ namespace AI_Logger\Tests;
 use Mantle\Testkit\Test_Case;
 use Monolog\Logger;
 
+use function Mantle\Support\Helpers\capture;
+
 class ObjectLogDisplayTest extends Test_Case {
 	public function test_context_and_extra_are_escaped(): void {
 		$post = static::factory()->post->create_and_get();
@@ -22,9 +24,7 @@ class ObjectLogDisplayTest extends Test_Case {
 			]
 		);
 
-		ob_start();
-		ai_logger_post_meta_box( 'test_log', 'Test Log' )->render_meta_box( $post );
-		$output = ob_get_clean();
+		$output = capture( fn () => ai_logger_post_meta_box( 'test_log', 'Test Log' )->render_meta_box( $post ) );
 
 		$this->assertStringNotContainsString( '<b>', $output );
 		$this->assertStringContainsString( '&lt;b&gt;context', $output );
