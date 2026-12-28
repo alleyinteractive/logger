@@ -6,6 +6,7 @@ CHANGELOG](https://keepachangelog.com/en/1.0.0/).
 ## 2.7.2 - 2026-12-28
 
 - Escape nested context and extra values in the log details view.
+- Escape context and extra values in the post and term log meta boxes.
 
 ## 2.7.1
 
